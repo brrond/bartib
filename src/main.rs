@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use anyhow::{bail, Context, Result};
 use chrono::{Datelike, Duration, Local, NaiveDate, NaiveTime};
 use clap::{crate_version, App, AppSettings, Arg, ArgMatches, SubCommand};
@@ -13,6 +15,8 @@ fn main() -> Result<()> {
     if let Err(e) = enable_ansi_support() {
         println!("Could not enable ansi support! Errorcode: {}", e);
     }
+
+    let config_path = get_config();
 
     let arg_time = Arg::with_name("time")
         .short("t")
@@ -114,6 +118,13 @@ To get started, view the `start` help with `bartib start --help`",
                 .help("the file in which bartib tracks all the activities")
                 .env("BARTIB_FILE")
                 .takes_value(true),
+        )
+        .arg(
+            Arg::with_name("config")
+                .short("c")
+                .value_name("CONFIG")
+                .help("the config file for bartib")
+                .default_value(config_path.to_str().unwrap()),
         )
         .subcommand(
             SubCommand::with_name("start")
@@ -579,4 +590,15 @@ fn get_duration_argument_or_ignore(
     } else {
         None
     }
+}
+
+fn get_config() -> PathBuf {
+    let option_config_dir = dirs::config_dir();
+    if option_config_dir.is_none() {
+        panic!("Can't obtain a path to config directory.");
+    }
+    let mut config_dir = option_config_dir.unwrap();
+    config_dir.push("bartib");
+    config_dir.push("config.json");
+    config_dir.into()
 }
