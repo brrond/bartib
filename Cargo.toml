@@ -21,6 +21,8 @@ textwrap = "0.16.4"
 thiserror = "2.0.21"
 wildmatch = "2.7.0"
 reqwest = { version = "0.13.5", features = ["blocking"] }
+dirs = "7.0.0"
+config = "0.15.27"
 
 [features]
 # Timestamps are recorded with second precision instead of the default minute precision
