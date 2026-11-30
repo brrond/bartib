@@ -1,6 +1,5 @@
-use std::path::PathBuf;
-
 use anyhow::{bail, Context, Result};
+use bartib::conf::{get_default_config, Config};
 use chrono::{Datelike, Duration, Local, NaiveDate, NaiveTime};
 use clap::{crate_version, App, AppSettings, Arg, ArgMatches, SubCommand};
 
@@ -16,7 +15,7 @@ fn main() -> Result<()> {
         println!("Could not enable ansi support! Errorcode: {}", e);
     }
 
-    let config_path = get_config();
+    let config_path = get_default_config();
 
     let arg_time = Arg::with_name("time")
         .short("t")
@@ -332,11 +331,21 @@ To get started, view the `start` help with `bartib start --help`",
 
     let file_name = matches.value_of("file")
         .context("Please specify a file with your activity log either as -f option or as BARTIB_FILE environment variable")?;
+    let config_name = matches
+        .value_of("config")
+        .context("Config file must be provided")?;
+    let config_object = config::Config::builder()
+        .add_source(config::File::with_name(config_name))
+        .build()
+        .context("Can't determine config")?;
+    let config: Config = config_object
+        .try_deserialize::<Config>()
+        .context("Can't read the config")?;
 
-    run_subcommand(&matches, file_name)
+    run_subcommand(&matches, file_name, config)
 }
 
-fn run_subcommand(matches: &ArgMatches, file_name: &str) -> Result<()> {
+fn run_subcommand(matches: &ArgMatches, file_name: &str, _config: Config) -> Result<()> {
     match matches.subcommand() {
         ("start", Some(sub_m)) => {
             let project_name = sub_m.value_of("project").unwrap_or("Unknown project");
@@ -590,15 +599,4 @@ fn get_duration_argument_or_ignore(
     } else {
         None
     }
-}
-
-fn get_config() -> PathBuf {
-    let option_config_dir = dirs::config_dir();
-    if option_config_dir.is_none() {
-        panic!("Can't obtain a path to config directory.");
-    }
-    let mut config_dir = option_config_dir.unwrap();
-    config_dir.push("bartib");
-    config_dir.push("config.json");
-    config_dir.into()
 }
