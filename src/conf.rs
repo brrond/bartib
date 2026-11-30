@@ -26,8 +26,16 @@ pub struct ProcessConfig {
 }
 
 #[derive(Serialize, Deserialize)]
+pub struct JiraConfig {
+    pub jira_server: String,
+    pub jira_user: String,
+    pub jira_token: String,
+}
+
+#[derive(Serialize, Deserialize)]
 pub struct Config {
     pub file: String,
+    pub jira: Option<JiraConfig>,
 }
 
 pub fn get_default_config() -> PathBuf {
@@ -39,4 +47,10 @@ pub fn get_default_config() -> PathBuf {
     config_dir.push("bartib");
     config_dir.push("config.json");
     config_dir
+}
+
+pub fn ensure_jira_config(config: &Config) {
+    if config.jira.is_none() {
+        panic!("To use Jira integration, Jira configuration (jira_config) must be set in config.");
+    }
 }

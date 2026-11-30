@@ -1,6 +1,6 @@
 use anyhow::{bail, Context, Result};
 use bartib::args::get_matches;
-use bartib::conf::{get_default_config, Config};
+use bartib::conf::{ensure_jira_config, get_default_config, Config};
 use chrono::{Datelike, Duration, Local, NaiveDate, NaiveTime};
 use clap::{App, ArgMatches};
 
@@ -128,17 +128,16 @@ fn run_subcommand(matches: &ArgMatches, config: Config) -> Result<()> {
             let filter = create_filter_for_arguments(sub_m);
             let processors = create_processors_for_arguments(sub_m);
 
-            let jira_server = sub_m.value_of("jira_server");
-            let jira_user = sub_m.value_of("jira_user");
-            let jira_token = sub_m.value_of("jira_token");
+            ensure_jira_config(&config);
+            let jira_config = config.jira.unwrap();
 
             bartib::controller::push::jira(
                 &config.file,
                 filter,
                 processors,
-                jira_server.unwrap(),
-                jira_user.unwrap(),
-                jira_token.unwrap(),
+                &jira_config.jira_server,
+                &jira_config.jira_user,
+                &jira_config.jira_token,
             )
         }
         _ => bail!("Unknown command"),

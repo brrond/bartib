@@ -278,30 +278,6 @@ To get started, view the `start` help with `bartib start --help`",
                         .help("maximum number of lines to push")
                         .required(false)
                         .takes_value(true),
-                )
-                .arg(
-                    Arg::with_name("jira_server")
-                        .value_name("jira_server")
-                        .help("URL of the Jira server")
-                        .env("JIRA_SERVER")
-                        .takes_value(true)
-                        .required(true),
-                )
-                .arg(
-                    Arg::with_name("jira_user")
-                        .value_name("jira_user")
-                        .help("user of the Jira")
-                        .env("JIRA_USER")
-                        .takes_value(true)
-                        .required(true),
-                )
-                .arg(
-                    Arg::with_name("jira_token")
-                        .value_name("jira_token")
-                        .help("token of the Jira")
-                        .env("JIRA_TOKEN")
-                        .takes_value(true)
-                        .required(true),
                 ),
         )
         .get_matches()
