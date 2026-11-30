@@ -27,7 +27,7 @@ pub struct ProcessConfig {
 
 #[derive(Serialize, Deserialize)]
 pub struct Config {
-    sm_str: String,
+    pub file: String,
 }
 
 pub fn get_default_config() -> PathBuf {

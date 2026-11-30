@@ -111,14 +111,6 @@ To get started, view the `start` help with `bartib start --help`",
         .setting(AppSettings::SubcommandRequiredElseHelp)
         .setting(AppSettings::VersionlessSubcommands)
         .arg(
-            Arg::with_name("file")
-                .short("f")
-                .value_name("FILE")
-                .help("the file in which bartib tracks all the activities")
-                .env("BARTIB_FILE")
-                .takes_value(true),
-        )
-        .arg(
             Arg::with_name("config")
                 .short("c")
                 .value_name("CONFIG")
@@ -329,8 +321,6 @@ To get started, view the `start` help with `bartib start --help`",
         )
         .get_matches();
 
-    let file_name = matches.value_of("file")
-        .context("Please specify a file with your activity log either as -f option or as BARTIB_FILE environment variable")?;
     let config_name = matches
         .value_of("config")
         .context("Config file must be provided")?;
@@ -342,10 +332,10 @@ To get started, view the `start` help with `bartib start --help`",
         .try_deserialize::<Config>()
         .context("Can't read the config")?;
 
-    run_subcommand(&matches, file_name, config)
+    run_subcommand(&matches, config)
 }
 
-fn run_subcommand(matches: &ArgMatches, file_name: &str, _config: Config) -> Result<()> {
+fn run_subcommand(matches: &ArgMatches, config: Config) -> Result<()> {
     match matches.subcommand() {
         ("start", Some(sub_m)) => {
             let project_name = sub_m.value_of("project").unwrap_or("Unknown project");
@@ -354,7 +344,7 @@ fn run_subcommand(matches: &ArgMatches, file_name: &str, _config: Config) -> Res
                 .map(|t| Local::now().date_naive().and_time(t));
 
             bartib::controller::manipulation::start(
-                file_name,
+                &config.file,
                 project_name,
                 activity_description,
                 time,
@@ -367,7 +357,7 @@ fn run_subcommand(matches: &ArgMatches, file_name: &str, _config: Config) -> Res
                 .map(|t| Local::now().date_naive().and_time(t));
 
             bartib::controller::manipulation::change(
-                file_name,
+                &config.file,
                 project_name,
                 activity_description,
                 time,
@@ -382,7 +372,7 @@ fn run_subcommand(matches: &ArgMatches, file_name: &str, _config: Config) -> Res
                 get_number_argument_or_ignore(sub_m.value_of("number"), "-n/--number").unwrap_or(0);
 
             bartib::controller::manipulation::continue_last_activity(
-                file_name,
+                &config.file,
                 project_name,
                 activity_description,
                 time,
@@ -393,44 +383,48 @@ fn run_subcommand(matches: &ArgMatches, file_name: &str, _config: Config) -> Res
             let time = get_time_argument_or_ignore(sub_m.value_of("time"), "-t/--time")
                 .map(|t| Local::now().date_naive().and_time(t));
 
-            bartib::controller::manipulation::stop(file_name, time)
+            bartib::controller::manipulation::stop(&config.file, time)
         }
-        ("cancel", Some(_)) => bartib::controller::manipulation::cancel(file_name),
+        ("cancel", Some(_)) => bartib::controller::manipulation::cancel(&config.file),
         ("list", Some(sub_m)) => {
             let filter = create_filter_for_arguments(sub_m);
             let processors = create_processors_for_arguments(sub_m);
             let do_group_activities = !sub_m.is_present("no_grouping") && filter.date.is_none();
-            bartib::controller::list::list(file_name, filter, do_group_activities, processors)
+            bartib::controller::list::list(&config.file, filter, do_group_activities, processors)
         }
         ("report", Some(sub_m)) => {
             let filter = create_filter_for_arguments(sub_m);
             let processors = create_processors_for_arguments(sub_m);
-            bartib::controller::report::show_report(file_name, filter, processors)
+            bartib::controller::report::show_report(&config.file, filter, processors)
         }
         ("projects", Some(sub_m)) => bartib::controller::list::list_projects(
-            file_name,
+            &config.file,
             sub_m.is_present("current"),
             sub_m.is_present("no-quotes"),
         ),
         ("last", Some(sub_m)) => {
             let number = get_number_argument_or_ignore(sub_m.value_of("number"), "-n/--number")
                 .unwrap_or(10);
-            bartib::controller::list::list_last_activities(file_name, number)
+            bartib::controller::list::list_last_activities(&config.file, number)
         }
         ("edit", Some(sub_m)) => {
             let optional_editor_command = sub_m.value_of("editor");
-            bartib::controller::manipulation::start_editor(file_name, optional_editor_command)
+            bartib::controller::manipulation::start_editor(&config.file, optional_editor_command)
         }
-        ("check", Some(_)) => bartib::controller::list::check(file_name),
+        ("check", Some(_)) => bartib::controller::list::check(&config.file),
         ("search", Some(sub_m)) => {
             let search_term = sub_m.value_of("search_term");
-            bartib::controller::list::search(file_name, search_term)
+            bartib::controller::list::search(&config.file, search_term)
         }
         ("commit", Some(sub_m)) => {
             let project_name = sub_m.value_of("project").unwrap();
             let activity_description = sub_m.value_of("description").unwrap();
 
-            bartib::controller::manipulation::commit(file_name, project_name, activity_description)
+            bartib::controller::manipulation::commit(
+                &config.file,
+                project_name,
+                activity_description,
+            )
         }
         ("push", Some(sub_m)) => {
             let filter = create_filter_for_arguments(sub_m);
@@ -441,7 +435,7 @@ fn run_subcommand(matches: &ArgMatches, file_name: &str, _config: Config) -> Res
             let jira_token = sub_m.value_of("jira_token");
 
             bartib::controller::push::jira(
-                file_name,
+                &config.file,
                 filter,
                 processors,
                 jira_server.unwrap(),
