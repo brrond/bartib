@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use clap::{crate_version, App, AppSettings, Arg, ArgMatches, SubCommand};
+use clap::{crate_authors, crate_version, App, AppSettings, Arg, ArgMatches, SubCommand};
 
 pub fn get_matches<'a, 'b>(app: App<'a, 'b>, config_path: &'a PathBuf) -> ArgMatches<'a> {
     let arg_time = Arg::with_name("time")
@@ -87,7 +87,7 @@ pub fn get_matches<'a, 'b>(app: App<'a, 'b>, config_path: &'a PathBuf) -> ArgMat
         .takes_value(true);
 
     app.version(crate_version!())
-        .author("Nikolas Schmidt-Voigt <nikolas.schmidt-voigt@posteo.de>")
+        .author(crate_authors!())
         .about("A simple timetracker")
         .after_help(
             "To get help for a specific subcommand, run `bartib [SUBCOMMAND] --help`.
