@@ -5,7 +5,6 @@ authors = ["Nikolas Schmidt-Voigt <nikolas.schmidt-voigt@posteo.de>", "Daniil On
 edition = "2018"
 description = "A simple timetracker for the command line"
 readme = "README.md"
-homepage = "https://github.com/brrond/bartib"
 repository = "https://github.com/brrond/bartib"
 license = "GPL-3.0-or-later"
 keywords = ["cli"]
@@ -21,6 +20,9 @@ textwrap = "0.16.4"
 thiserror = "2.0.21"
 wildmatch = "2.7.0"
 reqwest = { version = "0.13.5", features = ["blocking"] }
+dirs = "7.0.0"
+config = "0.15.27"
+serde = { version = "1.0.229", features = ["derive"]}
 
 [features]
 # Timestamps are recorded with second precision instead of the default minute precision

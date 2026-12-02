@@ -53,9 +53,9 @@ An activity without a description:
 
 The pipe character `|` is used as a field delimiter, so it must be escaped inside project names and descriptions. The backslash `\` is the escape character.
 
-| Character | Escaped form |
-|-----------|--------------|
-| `\|`      | literal pipe `|` in a field value |
+| Character | Escaped form                           |
+|-----------|----------------------------------------|
+| `\|`      | literal pipe `|` in a field value      |
 | `\\`      | literal backslash `\` in a field value |
 
 Example - a project named `client|work` and a description containing a backslash:
@@ -115,5 +115,5 @@ The `bartib check` subcommand does **not** flag multiple simultaneous running ac
 
 - Lines that cannot be parsed are silently skipped when reading activities, but are preserved as-is when the file is written back. This means comments or malformed lines are not lost.
 - The file is not sorted; activities appear in the order they were recorded.
-- The file path is configured via the `--file` / `-f` command-line flag or the `BARTIB_FILE` environment variable. The file is created automatically if it does not exist.
+- The file path is configured via the config (see [bartib-config.md](bartib-config.md) for more information). The file is created automatically if it does not exist.
 

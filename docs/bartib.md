@@ -7,10 +7,8 @@ bartib - a simple command-line time tracker
 ## SYNOPSIS
 
 ```
-bartib -f FILE SUBCOMMAND [OPTIONS]
+bartib -c CONFIG SUBCOMMAND [OPTIONS]
 ```
-
-The file can also be supplied via the `BARTIB_FILE` environment variable instead of the `-f` flag (see **GLOBAL OPTIONS** and **ENVIRONMENT**).
 
 ## DESCRIPTION
 
@@ -18,10 +16,12 @@ Bartib records time-tracking activities to a plain text file. Each activity belo
 
 The activity log is a human-readable text file that can be edited manually. See [bartib-file-format.md](bartib-file-format.md) for a full description of the format.
 
+The tool can be configured over config file. See [bartib-config.md](bartib-config.md) for full description of the configuration. By Default the configuration is located under /home/USER/.config/bartib/config.json, but the path can be specified with `-c` option.
+
 ## GLOBAL OPTIONS
 
-`-f FILE`
-: Path to the activity log file. Overrides the `BARTIB_FILE` environment variable. Required unless `BARTIB_FILE` is set.
+`-c CONFIG`
+: Path to the configuration file.
 
 `-h`, `--help`
 : Print a help summary and exit.
@@ -292,15 +292,15 @@ See [bartib-file-format.md](bartib-file-format.md) for more detail on these chec
 
 ## ENVIRONMENT
 
-`BARTIB_FILE`
-: Path to the activity log file. Used when `-f` is not supplied. If neither `-f` nor `BARTIB_FILE` is set, bartib exits with an error.
-
 `EDITOR`
 : Default editor command used by `bartib edit` when `-e` is not given.
 
 ## FILES
 
-`BARTIB_FILE` (or the value of `-f`)
+`CONFIG` (default or the value of `-c`).
+: The configuration file for tool. A json file with settings for the tool. See [bartib-config.md](bartib-config.md) for more information.
+
+`BARTIB_FILE`
 : The activity log. A plain text file, one activity per line. Created automatically if it does not exist. See [bartib-file-format.md](bartib-file-format.md) for a description of the format.
 
 ## EXAMPLES
