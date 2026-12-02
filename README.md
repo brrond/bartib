@@ -8,7 +8,7 @@ Please see original repo for more information: https://github.com/nikolassv/bart
 
 ## About the fork
 
-I (@brrond) discovered this project just a couple of days ago, but I'm already a fan. However, there are some crucial functionality missing to cover use cases. As it stated by the author of Bartib, this tool was never meant to be feature rich and the project is finished. That's why I created this fork: to implement functionality I miss.
+The original bartib project is almost perfect. However, there are some crucial functionality missing to cover my use cases. As it stated by the author of Bartib, this tool was never meant to be feature rich and the project is finished. Well, not for me no.
 
 ### Features of the fork
 
@@ -21,6 +21,4 @@ I (@brrond) discovered this project just a couple of days ago, but I'm already a
     - Sync (WIP)
   - YouTrack (WIP)
   - GitLab (WIP)
-- Auto edit of entries by `change`. (WIP)
-- Configuration file. (WIP)
-
+- Configuration file.
